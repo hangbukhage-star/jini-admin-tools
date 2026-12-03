@@ -2,6 +2,7 @@
 const main = document.querySelector('main');
 document.body.classList.toggle('radar-in-portal', window.self !== window.top);
 const tags = ['AI 활용','행정업무','국민 누구나 참여'];
+const displayTags = [...tags].reverse();
 const types = ['사례','아이디어','슬로건','영상','이미지','앱','웹서비스','기타'];
 const statuses = {open:'접수 중',upcoming:'접수 예정',closed:'마감'};
 const sorts = {priority:'우선순위별 마감 임박순',deadline:'전체 마감 임박순',latest:'전체 공고일 최신순'};
@@ -50,7 +51,7 @@ function home() {
   main.innerHTML = '<section class="hero"><span class="hero-radar" aria-hidden="true"></span><h1>지니의 공모전 레이더</h1><p>AI 활용부터 행정업무 개선까지.<br class="mobile-break"> 내게 맞는 국내 공모전을 찾아보세요.</p></section>'+
     '<div class="filter-stack"><form class="panel" id="filters" role="search"><div class="search"><input name="q" type="search" aria-label="공모전 검색" placeholder="제목, 주최기관, 주제, 태그" value="'+escape(state.q)+'"><button class="btn main">검색</button></div>'+
     '<fieldset><legend>접수 상태</legend><div class="choices">'+choices(Object.entries(statuses),'status',state.status)+'</div></fieldset>'+
-    '<fieldset><legend>공모전 범주</legend><div class="choices">'+choices([['','전체'],...tags.map(t=>[t,t])],'tag',state.tag)+'</div></fieldset>'+
+    '<fieldset><legend>공모전 범주</legend><div class="choices">'+choices([['','전체'],...displayTags.map(t=>[t,t])],'tag',state.tag)+'</div></fieldset>'+
     '<div class="options"><label>제출 유형<select name="type">'+options([['','전체 유형'],...types.map(t=>[t,t])],state.type)+'</select></label>'+
     '<label>정렬<select name="sort">'+options(Object.entries(sorts),state.sort)+'</select></label><label class="switch"><input type="checkbox" name="education" '+(state.education?'checked':'')+'> 교육행정직 맞춤</label></div></form></div>'+
     '<div class="result-head"><h2 id="result-heading">공모전</h2><span id="count" class="note" role="status"></span></div><div id="results" aria-labelledby="result-heading"></div>';
@@ -73,7 +74,7 @@ function home() {
         return;
       }
       if (state.sort === 'priority' && !state.tag) {
-        list.innerHTML=tags.map(tag=>{
+        list.innerHTML=displayTags.map(tag=>{
           const cards=result.items.filter(item=>item.primary===tag);
           return cards.length?'<section class="group"><h3>'+tag+'</h3><div class="cards">'+cards.map(card).join('')+'</div></section>':'';
         }).join('');
