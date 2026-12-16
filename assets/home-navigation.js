@@ -1,9 +1,9 @@
 (() => {
-  const categories = [...document.querySelectorAll('.tool-category')];
+  const categories = [...document.querySelectorAll('.tool-category:not(.category-living)')];
   const filterBox = document.querySelector('.jini-categories');
   const filters = [...filterBox.querySelectorAll('[data-category]')];
   const feature = document.querySelector('.jini-feature');
-  const empty = document.querySelector('.jini-empty');
+  const livingSection = document.querySelector('.category-living');
   const nav = [...document.querySelectorAll('.jini-nav a')];
   const radar = document.querySelector('#contest-radar-panel');
   const radarFrame = document.querySelector('#contest-radar-frame');
@@ -46,7 +46,7 @@
     document.querySelector('.tool-list').setAttribute('aria-label', living ? '생활도구 목록' : '업무별 행정도구');
     filterBox.hidden = !admin;
     feature.hidden = !admin || selected !== -1;
-    empty.hidden = !living;
+    livingSection.hidden = !living;
     radar.hidden = !contests;
     if (contests && !radarFrame.hasAttribute('src')) radarFrame.src = radarFrame.dataset.src;
     filters.forEach((button, index) => button.setAttribute('aria-pressed', String(index === selected)));

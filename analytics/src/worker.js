@@ -2,6 +2,7 @@ import { newsRequest, runCollection } from './news.js';
 import {siteVisitors,cleanupVisitors} from './site-visitors.js';
 
 const TOOL_IDS = Object.freeze([
+  "christmas-card",
   "work-plan",
   "insurance-summary",
   "agenda-merger",
