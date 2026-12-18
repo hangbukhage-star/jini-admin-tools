@@ -7,6 +7,7 @@ const TOOL_IDS = Object.freeze([
   "insurance-summary",
   "agenda-merger",
   "meeting-record-writer",
+  "committee-election",
   "construction-photos",
   "pdf-editor",
   "file-compressor",
