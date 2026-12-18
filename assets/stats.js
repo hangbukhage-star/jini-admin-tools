@@ -14,7 +14,14 @@
   function showCount(card, value) {
     const element = counter(card);
     if (!element) return;
-    const count = Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0;
+    if (!Number.isSafeInteger(value) || value < 0) {
+      element.dataset.state = "offline";
+      element.textContent = "집계 오류";
+      const label = totalLabels.get(card);
+      if (label) label.textContent = card.querySelector("h2").textContent.trim() + " 집계 오류";
+      return;
+    }
+    const count = value;
     element.textContent = `👁 실행 ${numberFormat.format(count)}회 (2026.10.14. 이후)`;
     element.dataset.state = "ready";
     card.dataset.toolCount = String(count);
@@ -48,7 +55,7 @@
   async function loadCounts() {
     try {
       const data = await request("/counts", { cache: "no-store" });
-      cards.forEach((card) => showCount(card, data.counts?.[card.dataset.toolId] || 0));
+      cards.forEach((card) => showCount(card, data.counts?.[card.dataset.toolId]));
       if (totals) totals.hidden = false;
     } catch {
       hideCounters();
@@ -68,7 +75,7 @@
     }).then((data) => {
       showCount(card, data.count);
     }).catch(() => {
-      showCount(card, current);
+      showCount(card, undefined);
     });
   }
 

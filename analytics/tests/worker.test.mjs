@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { parseHTML } from "linkedom";
 import test from "node:test";
 import worker from "../src/worker.js";
 
@@ -61,7 +63,17 @@ test("모든 도구의 초기 조회수를 0으로 반환한다", async () => {
   const response = await worker.fetch(request("/counts"), environment());
   const body = await response.json();
   assert.equal(response.status, 200);
-  assert.equal(Object.keys(body.counts).length, 12);
+  const { document } = parseHTML(readFileSync(new URL("../../index.html", import.meta.url), "utf8"));
+  const cards = [...document.querySelectorAll(".tool-card[data-tool-id]")];
+  assert.deepEqual(cards.map(card => card.dataset.toolId).sort(), Object.keys(body.counts).sort());
+  const env = environment();
+  for (const card of cards) {
+    const id = card.dataset.toolId;
+    assert.equal(card.querySelectorAll("[data-track-tool]").length, 1, id);
+    assert.ok(card.querySelector(".tool-stats"), id);
+    const result = await worker.fetch(request("/count/" + id, { method: "POST" }), env);
+    assert.equal((await result.json()).count, 1, id);
+  }
   assert.equal(body.counts["christmas-card"], 0);
   assert.equal(body.counts["committee-election"], 0);
   assert.equal(body.counts["contacts-importer"], 0);
