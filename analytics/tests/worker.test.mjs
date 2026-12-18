@@ -61,8 +61,10 @@ test("모든 도구의 초기 조회수를 0으로 반환한다", async () => {
   const response = await worker.fetch(request("/counts"), environment());
   const body = await response.json();
   assert.equal(response.status, 200);
-  assert.equal(Object.keys(body.counts).length, 11);
+  assert.equal(Object.keys(body.counts).length, 12);
   assert.equal(body.counts["christmas-card"], 0);
+  assert.equal(body.counts["committee-election"], 0);
+  assert.equal(body.counts["contacts-importer"], 0);
   assert.equal(body.counts["messenger-converter"], 0);
   assert.equal(body.counts["work-plan"], 0);
 });

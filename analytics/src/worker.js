@@ -3,6 +3,7 @@ import {siteVisitors,cleanupVisitors} from './site-visitors.js';
 
 const TOOL_IDS = Object.freeze([
   "christmas-card",
+  "contacts-importer",
   "work-plan",
   "insurance-summary",
   "agenda-merger",
