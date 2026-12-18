@@ -663,6 +663,7 @@
     }
 
     .agenda-card,
+    .election-helper-card,
     .construction-card,
     .pdf-editor-card {
       border: 1px solid var(--card-border);
@@ -670,6 +671,7 @@
     }
 
     .agenda-card::before,
+    .election-helper-card::before,
     .construction-card::before,
     .pdf-editor-card::before {
       position: absolute;
@@ -685,6 +687,12 @@
       --card-border: #d9d9f2;
       --card-tint: #f8f7ff;
       --card-stripe: linear-gradient(90deg, #596fd7, #9b72cf);
+    }
+
+    .election-helper-card {
+      --card-border: #cfdcf6;
+      --card-tint: #f4f7fe;
+      --card-stripe: linear-gradient(90deg, #1c3f9e, #4f7fe0);
     }
 
     .construction-card {
@@ -1038,6 +1046,25 @@
             <span class="tool-stats" aria-live="polite">조회수 확인 중</span>
             <a class="button download-button" data-track-tool href="https://8wujl15c3qwtvr5k.public.blob.vercel-storage.com/school-committee-writer-20260911.zip" download>
               프로그램 다운로드
+            </a>
+          </div>
+
+          <div class="tool-card election-helper-card" data-tool-id="committee-election">
+            <div class="tool-icon">🗳️</div>
+            <h2>학운위 선출도우미</h2>
+            <div class="usage-guide">
+              <span class="usage-guide-title">📌 위원 선출을 순서대로</span>
+              선거일만 정하면 전체 일정을 짜고<br>
+              공문과 서식을 한글 파일로 만들어 줍니다.
+              <span class="usage-guide-note">
+                ※ 정시 선출과 보궐선거 모두 지원<br>
+                ※ 학교·유치원 모두 사용 가능<br>
+                ※ 입력 자료는 내 컴퓨터에만 저장
+              </span>
+            </div>
+            <span class="tool-stats" aria-live="polite">조회수 확인 중</span>
+            <a class="button" data-track-tool href="./학운위선출도우미/index.html" target="_blank" rel="noopener">
+              프로그램 실행
             </a>
           </div>
         </div>
