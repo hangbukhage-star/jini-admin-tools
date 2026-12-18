@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>핸드폰 연락처 일괄등록기</title>
+<meta name="claude:search" content="엑셀에서 복사한 연락처 표를 붙여넣거나 엑셀·CSV 파일을 올리면 안드로이드 폰에 한 번에 넣을 수 있는 구글 연락처용 CSV나 vCard(.vcf)로 바꿔주는 도구입니다. 붙여넣은 연락처가 휴대폰 화면 모양의 미리보기에 바로 나타나고, 확인이 필요한 번호와 중복을 표에 표시합니다. 연락처 변환기, VCF 만들기, 주소록 일괄 등록이라고도 합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5ff,#0b0f2a);--ink:light-dark(#0d1233,#eef1ff);--mute:light-dark(#545b80,#a3abd6);
+--hero:light-dark(#2438ff,#1a24a8);--card:light-dark(#ffffff,#141a42);--line:light-dark(#dfe3fb,#283070);
+--field:light-dark(#f7f8ff,#0f1436);--acc:#ff5a36;--accink:#fff;--bad:light-dark(#c0261a,#ff8f80);--warn:light-dark(#fff1d9,#3b2c12);
+--glass:rgba(255,255,255,.14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gothic A1",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}
+.hero{background:var(--hero);color:#fff;padding:36px 16px 120px;position:relative;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;border:2px solid var(--glass)}
+.hero::before{width:520px;height:520px;right:-140px;top:-220px}
+.hero::after{width:300px;height:300px;right:120px;top:40px;border-style:dashed}
+.in{max-width:1180px;margin:0 auto;position:relative}
+.tag{display:inline-flex;gap:8px;align-items:center;background:var(--glass);border-radius:99px;padding:5px 14px;font-size:14px;font-weight:700}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+h1{font-size:clamp(34px,6.4vw,54px);line-height:1.05;margin:14px 0 12px;font-weight:900;letter-spacing:-.02em}
+.hero p{margin:0;max-width:34em;font-size:17px;opacity:.92}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;font-size:14px;font-weight:700}
+.flow span{background:#fff;color:var(--hero);border-radius:10px;padding:6px 12px}
+.flow b{opacity:.7;align-self:center}
+.stage{max-width:1180px;margin:-92px auto 0;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start;position:relative}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 18px 50px -24px rgba(16,24,90,.45)}
+.st{display:flex;gap:12px;align-items:center;margin:0 0 6px;font-size:20px;font-weight:800}
+.st b{flex:none;width:34px;height:34px;border-radius:11px;background:var(--hero);color:#fff;display:grid;place-items:center;font-size:16px}
+.sec+.sec{margin-top:26px;padding-top:22px;border-top:1px dashed var(--line)}
+p.hint{color:var(--mute);margin:2px 0 12px;font-size:15px}
+textarea{width:100%;min-height:200px;font:16px/1.55 ui-monospace,Consolas,monospace;padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink);resize:vertical;tab-size:12;white-space:pre;overflow-x:auto}
+textarea:focus{outline:none;border-color:var(--hero)}
+button:focus-visible,label.file:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+button,label.file{font:inherit;font-weight:800;font-size:15px;min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;position:relative;transition:transform .12s,border-color .12s}
+button:hover:not(:disabled),label.file:hover{border-color:var(--hero);transform:translateY(-1px)}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--accink);font-size:16px;padding:0 22px;box-shadow:0 10px 24px -12px var(--acc)}
+button:disabled{opacity:.4;cursor:default;box-shadow:none}
+label.file input{position:absolute;opacity:0;width:1px;height:1px}
+svg.ic{width:18px;height:18px;flex:none}
+#stat{font-weight:800;color:var(--ink);font-size:17px;margin-bottom:4px}
+#stat .n{color:var(--hero);font-size:24px}
+:root[data-theme=dark] #stat .n{color:#9fb0ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #stat .n{color:#9fb0ff}}
+.bad{color:var(--bad)}
+.scroll{border:1px solid var(--line);border-radius:14px;max-height:420px;overflow-y:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+th{position:sticky;top:0;background:var(--field);font-weight:800;font-size:14px;color:var(--mute)}
+tr.warn td{background:var(--warn)}
+.why{color:var(--bad);font-size:13px;white-space:normal;width:14em;max-width:60vw;line-height:1.4;margin-top:2px}
+#msg{margin-top:12px;font-weight:700;color:var(--ink)}
+#msg:empty{display:none}
+/* 휴대폰 미리보기 */
+.phone{position:sticky;top:16px;background:#0d1233;border-radius:44px;padding:12px;box-shadow:0 30px 60px -28px rgba(10,16,70,.7),inset 0 0 0 2px #2b3170}
+.screen{background:#fff;color:#0d1233;border-radius:34px;overflow:hidden;height:600px;display:flex;flex-direction:column}
+.notch{height:26px;display:flex;justify-content:center;align-items:center}
+.notch i{width:84px;height:20px;background:#0d1233;border-radius:0 0 14px 14px;margin-top:-6px}
+.ptop{padding:6px 20px 12px}
+.ptop h3{margin:0;font-size:26px;font-weight:900}
+.ptop small{color:#6a7099;font-size:13px}
+.psearch{margin:8px 0 0;background:#eef0fb;border-radius:12px;padding:9px 12px;font-size:13px;color:#7a80a8}
+#plist{list-style:none;margin:0;padding:0 8px 12px;overflow-y:auto;flex:1}
+#plist li{display:flex;gap:12px;align-items:center;padding:9px 12px;border-radius:14px}
+#plist li.w{background:#fff1d9}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px}
+.pn{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt{font-size:13px;color:#6a7099;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#plist li.ghost .av{background:#e4e7f7}
+#plist li.ghost .pn,#plist li.ghost .pt{background:#eceef9;border-radius:6px;color:transparent;height:12px;margin:4px 0}
+.pempty{text-align:center;color:#7a80a8;font-size:14px;padding:6px 18px 0}
+.cap{text-align:center;color:var(--mute);font-size:13px;margin:12px 0 0}
+/* 방법 안내 */
+.how{max-width:1180px;margin:40px auto 0;padding:0 16px 56px}
+.how h2{font-size:clamp(24px,4vw,32px);font-weight:900;margin:0 0 6px;letter-spacing:-.01em}
+.how>p{color:var(--mute);margin:0 0 18px}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.way{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.way h3{margin:0 0 4px;font-size:19px;font-weight:800;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:800;background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px}
+.way p{margin:0 0 12px;color:var(--mute);font-size:15px}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+ol.steps li::before{content:counter(s);width:26px;height:26px;border-radius:8px;background:var(--field);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--hero)}
+.tip{margin-top:18px;background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:16px 20px;font-size:14px;color:var(--mute)}
+.tip b{color:var(--ink)}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.phone{position:static;max-width:330px;margin:0 auto;width:100%}.screen{height:auto;min-height:320px;max-height:470px}}
+@media(max-width:600px){.hero{padding:28px 16px 100px}.panel{padding:18px;border-radius:18px}.hero::after{display:none}table{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+<span class="tag"><i></i>안드로이드 · 엑셀 → 연락처</span>
+<h1>연락처 수백 명도<br>한 번에 폰으로</h1>
+<p>엑셀 표를 붙여넣기만 하면 폰이 바로 읽는 연락처 파일로 바꿔 드려요. 내용은 이 화면 안에서만 처리되고 어디에도 보내지지 않아요.</p>
+<div class="flow"><span>엑셀 복사</span><b>→</b><span>붙여넣기</span><b>→</b><span>파일 저장</span><b>→</b><span>폰에 넣기</span></div>
+</div></header>
+
+<div class="stage">
+<section class="panel">
+<div class="sec">
+<h2 class="st"><b>1</b>엑셀 내용 붙여넣기</h2>
+<p class="hint">엑셀에서 제목 줄(이름, 전화번호 …)까지 드래그해 복사(Ctrl+C)하고 아래에 붙여넣기(Ctrl+V) 하세요.</p>
+<textarea id="src" spellcheck="false" placeholder="이름	전화번호	이메일
+홍길동	010-1234-5678	hong@example.com
+김영희	01098765432"></textarea>
+<div class="row">
+<label class="file"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>엑셀·CSV 파일 올리기<input type="file" id="file" accept=".xlsx,.xls,.csv,.txt"></label>
+<button id="demo" type="button">예시 넣어보기</button>
+<button id="clear" type="button">지우기</button>
+</div>
+</div>
+
+<div class="sec">
+<h2 class="st"><b>2</b>맞게 읽었는지 확인</h2>
+<p id="stat" class="hint">아직 붙여넣은 내용이 없어요.</p>
+<p id="cols" class="hint"></p>
+<div class="scroll" id="wrap" hidden><table id="tbl"></table></div>
+</div>
+
+<div class="sec">
+<h2 class="st"><b>3</b>연락처 파일 받기</h2>
+<div class="row">
+<button id="csv" class="main" type="button" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>구글 연락처용 CSV 저장</button>
+<button id="vcf" type="button" disabled hidden>연락처.vcf 저장</button>
+<button id="copy" type="button" disabled>vCard 텍스트 복사</button>
+</div>
+<p id="msg" class="hint"></p>
+</div>
+</section>
+
+<aside>
+<div class="phone" aria-label="휴대폰 연락처 미리보기"><div class="screen">
+<div class="notch"><i></i></div>
+<div class="ptop"><h3>연락처</h3><small id="pcount">연락처 0개</small><div class="psearch">검색</div></div>
+<ul id="plist"></ul>
+</div></div>
+<p class="cap">폰에 들어가면 이렇게 보여요</p>
+</aside>
+</div>
+
+<section class="how">
+<h2>폰에 넣는 두 가지 방법</h2>
+<p>편한 쪽 하나만 하면 돼요. 처음엔 두세 명만 먼저 시험해 보세요.</p>
+<div class="ways">
+<div class="way">
+<h3>방법 A · 구글 연락처로 <span class="pill">추천</span></h3>
+<p>CSV 파일을 컴퓨터에서 올리면 폰에 자동으로 들어와요.</p>
+<ol class="steps">
+<li><span><b>구글 연락처용 CSV 저장</b>을 눌러 파일을 받아요.</span></li>
+<li><span>컴퓨터에서 contacts.google.com 에 <b>폰과 같은 구글 계정</b>으로 로그인해요.</span></li>
+<li><span>왼쪽 메뉴 <b>가져오기</b> → 파일 선택 → 받은 CSV → <b>가져오기</b>.</span></li>
+<li><span>몇 분 안에 폰 연락처에 나타나요. 폰 연락처 앱에서 구글 계정 연락처가 보이게 돼 있어야 해요.</span></li>
+</ol>
+</div>
+<div class="way">
+<h3>방법 B · .vcf 파일을 폰에서 열기</h3>
+<p>파일 하나를 폰으로 보내서 열면 끝이에요.</p>
+<ol class="steps">
+<li><span>컴퓨터에서 이 페이지를 파일로 직접 열었다면 <b>연락처.vcf 저장</b>을 눌러요. 버튼이 없으면 <b>vCard 텍스트 복사</b> → 메모장에 붙여넣기 → 파일 형식 ‘모든 파일’, 인코딩 ‘UTF-8’로 <b>연락처.vcf</b> 저장.</span></li>
+<li><span>카카오톡 ‘나와의 채팅’이나 이메일로 폰에 보내요.</span></li>
+<li><span>폰에서 파일을 눌러 <b>연락처</b> 앱으로 열고 저장할 계정을 골라요. 안 열리면 <b>내 파일</b> 앱 → 다운로드 폴더에서 눌러요.</span></li>
+<li><span>메뉴로 넣으려면: 삼성 연락처 ☰ → 연락처 관리 → 연락처 가져오기/내보내기, 구글 연락처 <b>정리</b> 탭 → 파일에서 가져오기.</span></li>
+</ol>
+</div>
+</div>
+<div class="tip"><b>열 이름은 자동으로 찾아요.</b> 이름·성명·성함 · 성 · 휴대폰/전화/연락처(여러 개 가능) · 집전화 · 회사전화 · 이메일 · 회사·소속 · 직책 · 주소 · 메모·비고. ‘번호’, ‘순번’, ‘No’ 같은 줄번호 칸은 건너뛰어요. 제목 줄이 없으면 전화번호처럼 생긴 칸을 전화로, 나머지 첫 칸을 이름으로 봐요.</div>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const src=$('src'),tbl=$('tbl'),wrap=$('wrap'),stat=$('stat'),colsEl=$('cols'),msg=$('msg'),bCsv=$('csv'),bVcf=$('vcf'),bCopy=$('copy');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const framed=(()=>{try{return window.self!==window.top}catch{return true}})();
+// 순서가 중요: 앞에서 먼저 맞는 것으로 정해요
+const FIELDS=[
+ ['skip',/^\s*(no\.?|번호|순번|연번|순서|#|넘버)\s*$/i],
+ ['last',/^\s*(성|last\s*name|family\s*name|surname)\s*$/i],
+ ['home',/(^\s*(집|자택|home)\s*$)|((집|자택|home)\s*(전화|번호|phone|tel))/i],
+ ['work',/(^\s*(사무실|직장전화|work|office)\s*$)|((회사|직장|사무실|work|office|business)\s*(전화|번호|phone|tel))/i],
+ ['phone',/(전화|휴대|핸드폰|핸폰|폰|연락처|번호|mobile|phone|cell|^\s*hp|^\s*tel)/i],
+ ['email',/(메일|e-?mail)/i],
+ ['addr',/(주소|address)/i],
+ ['name',/(이름|성명|성함|name|고객|회원|담당자|대상자)/i],
+ ['org',/(회사|소속|직장|업체|company|org|기관|학교)/i],
+ ['title',/(직책|직위|직급|title|position)/i],
+ ['note',/(메모|비고|note|memo|기타)/i]
+];
+const LABEL={name:'이름',phone:'전화',home:'집전화',work:'회사전화',email:'이메일',org:'회사',title:'직책',addr:'주소',note:'메모',last:'성'};
+let contacts=[],fromFile='';
+
+function parseText(t){
+  t=t.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n+$/,'');
+  if(!t.trim())return[];
+  const sep=t.includes('\t')?'\t':',';
+  const rows=[];let row=[],cell='',q=false,start=true;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c;continue}
+    if(c==='"'&&start){q=true;start=false;continue}
+    start=false;
+    if(c===sep){row.push(cell);cell='';start=true}
+    else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell='';start=true}
+    else cell+=c;
+  }
+  row.push(cell);rows.push(row);
+  return rows.map(r=>r.map(s=>s.trim())).filter(r=>r.some(Boolean));
+}
+const digits=s=>String(s).replace(/\D/g,'');
+// 전화번호처럼 보이는지 (엑셀이 앞의 0을 지운 9~10자리도 포함)
+const looksPhone=s=>{s=String(s).trim();if(!s)return false;if(/\d\.?\d*E\+\d+/i.test(s))return true;const d=digits(s);return /^[+\d(][\d\s\-().+]*$/.test(s)&&d.length>=7&&d.length<=15};
+const phoneRatio=(rows,i)=>{const v=rows.map(r=>r[i]||'').filter(Boolean);return v.length?v.filter(looksPhone).length/v.length:0};
+
+function detect(rows){
+  const head=rows[0];
+  const hit=head.map(h=>{for(const [k,re] of FIELDS)if(re.test(h))return k;return null});
+  const isHeader=hit.some(k=>k&&k!=='skip')&&!head.some(looksPhone);
+  const body=isHeader?rows.slice(1):rows;
+  const width=Math.max(...rows.map(r=>r.length));
+  const m={phones:[]};
+  if(isHeader){
+    hit.forEach((k,i)=>{
+      if(!k||k==='skip')return;
+      if(k==='phone'){if(phoneRatio(body,i)>=.5||!body.some(r=>r[i]))m.phones.push(i);return}
+      if(k==='home'||k==='work'){if(!(k in m))m[k]=i;return}
+      if(!(k in m))m[k]=i;
+    });
+  }else{
+    for(let i=0;i<width;i++)if(phoneRatio(body,i)>=.5)m.phones.push(i);
+    for(let i=0;i<width;i++)if(!('email' in m)&&body.some(r=>/@/.test(r[i]||''))&&!m.phones.includes(i))m.email=i;
+  }
+  if(!('name' in m)){
+    // 이름 칸이 없으면, 아직 안 쓴 칸 중 글자가 들어 있는 첫 칸
+    const used=new Set([...m.phones,m.home,m.work,m.email,m.org,m.title,m.addr,m.note,m.last].filter(x=>x!==undefined));
+    for(let i=0;i<width;i++){
+      if(used.has(i)||(isHeader&&hit[i]==='skip'))continue;
+      const v=body.map(r=>r[i]||'').filter(Boolean);
+      if(v.length&&v.filter(x=>/^\d+$/.test(x)).length<v.length/2){m.name=i;break}
+    }
+  }
+  return {m,body,isHeader,head};
+}
+function normPhone(s){
+  s=String(s??'').trim();if(!s)return{v:'',warn:''};
+  if(/\d\.?\d*E\+\d+/i.test(s))return{v:s,warn:'엑셀이 번호를 1.01E+10처럼 바꿔 버렸어요. 엑셀에서 그 칸을 ‘텍스트’ 형식으로 바꿔 다시 복사하세요.'};
+  if(/[가-힣a-z]/i.test(s.replace(/^\+/,'')))return{v:s,warn:''}; // 내선 등 글자가 섞이면 그대로
+  let d=s.replace(/[^\d+]/g,'');
+  if(/^1[016789]\d{7,8}$/.test(d))d='0'+d; // 엑셀이 앞의 0을 지운 휴대폰 번호
+  else if(/^[2-6]\d{7,9}$/.test(d)&&!s.startsWith('+'))d='0'+d; // 지역번호 앞 0이 지워진 경우
+  let v=d;
+  if(/^01\d{8,9}$/.test(d))v=d.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');
+  else if(/^02\d{7,8}$/.test(d))v=d.replace(/^(02)(\d{3,4})(\d{4})$/,'$1-$2-$3');
+  else if(/^0\d{9,10}$/.test(d))v=d.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');
+  else if(/^1[5-9]\d{6}$/.test(d))v=d.replace(/^(\d{4})(\d{4})$/,'$1-$2');
+  const n=digits(d).length;
+  return{v,warn:(n<8||n>15)?'번호 자릿수가 이상해요.':''};
+}
+function build(rows){
+  if(!rows.length)return{list:[],info:null};
+  const info=detect(rows),{m,body}=info;
+  const g=(r,i)=>i===undefined?'':(r[i]??'').trim();
+  const list=body.map((r,idx)=>{
+    let name=g(r,m.name);const last=g(r,m.last);
+    if(last&&name&&!name.startsWith(last))name=last+name;else if(last&&!name)name=last;
+    const warns=[];
+    const P=(i,type)=>{const p=normPhone(g(r,i));if(p.warn)warns.push(p.warn);return p.v?{type,v:p.v}:null};
+    const tels=[...m.phones.map((i,k)=>P(i,k?'OTHER':'CELL')),P(m.home,'HOME'),P(m.work,'WORK')].filter(Boolean);
+    const email=g(r,m.email);
+    if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))warns.push('이메일 모양이 이상해요.');
+    const c={name,tels,email,org:g(r,m.org),title:g(r,m.title),addr:g(r,m.addr),note:g(r,m.note),warns};
+    c.ok=!!(c.name||c.tels.length||c.email);
+    if(!c.name&&c.ok){c.name=c.tels[0]?.v||c.email;warns.push('이름이 없어서 번호를 이름으로 썼어요.')}
+    if(!c.tels.length&&c.ok)warns.push('전화번호가 없어요.');
+    return c;
+  }).filter(c=>c.ok);
+  // 중복 표시 (같은 번호)
+  const seen=new Map();
+  list.forEach((c,i)=>c.tels.forEach(t=>{const d=digits(t.v);if(d.length<7)return;if(seen.has(d)){const j=seen.get(d);if(j!==i){c.warns.push('중복: ‘'+list[j].name+'’와 같은 번호예요.')}}else seen.set(d,i)}));
+  return{list,info};
+}
+const vEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1');
+function toVcf(list){
+  return list.map(c=>{
+    const L=['BEGIN:VCARD','VERSION:3.0','N:'+vEsc(c.name)+';;;;','FN:'+vEsc(c.name)];
+    c.tels.forEach(t=>L.push('TEL;TYPE='+(t.type==='OTHER'?'VOICE':t.type)+':'+t.v));
+    if(c.email)L.push('EMAIL;TYPE=INTERNET:'+vEsc(c.email));
+    if(c.org)L.push('ORG:'+vEsc(c.org));
+    if(c.title)L.push('TITLE:'+vEsc(c.title));
+    if(c.addr)L.push('ADR;TYPE=HOME:;;'+vEsc(c.addr)+';;;;');
+    if(c.note)L.push('NOTE:'+vEsc(c.note));
+    L.push('END:VCARD');return L.join('\r\n');
+  }).join('\r\n')+'\r\n';
+}
+function toCsv(list){
+  const maxT=Math.max(1,...list.map(c=>c.tels.length));
+  const TL={CELL:'Mobile',HOME:'Home',WORK:'Work',OTHER:'Other'};
+  const head=['First Name','Last Name'];
+  for(let i=1;i<=maxT;i++)head.push('Phone '+i+' - Label','Phone '+i+' - Value');
+  head.push('E-mail 1 - Label','E-mail 1 - Value','Organization Name','Organization Title','Address 1 - Label','Address 1 - Formatted','Notes');
+  const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+  const lines=[head.map(q).join(',')];
+  list.forEach(c=>{
+    const r=[c.name,''];
+    for(let i=0;i<maxT;i++){const t=c.tels[i];r.push(t?TL[t.type]:'',t?t.v:'')}
+    r.push(c.email?'Other':'',c.email,c.org,c.title,c.addr?'Home':'',c.addr,c.note);
+    lines.push(r.map(q).join(','));
+  });
+  return '\uFEFF'+lines.join('\r\n')+'\r\n';
+}
+const AV=['#2438ff','#ff5a36','#00a389','#c03fd6','#f2a100','#e0336f','#3a8bff','#6b4cff'];
+const plist=$('plist'),pcount=$('pcount');
+function phone(list){
+  pcount.textContent='연락처 '+list.length+'개';
+  if(!list.length){
+    plist.innerHTML='<li class="pempty">붙여넣으면 여기에 바로 보여요</li>'+Array.from({length:6},()=>'<li class="ghost"><span class="av"></span><span style="flex:1"><div class="pn" style="width:55%"></div><div class="pt" style="width:75%"></div></span></li>').join('');
+    return;
+  }
+  const sorted=[...list].sort((a,b)=>a.name.localeCompare(b.name,'ko')).slice(0,60);
+  plist.innerHTML=sorted.map(c=>{
+    let h=0;for(const ch of c.name)h=(h*31+ch.codePointAt(0))>>>0;
+    const sub=c.tels[0]?.v||c.email||'';
+    return '<li'+(c.warns.length?' class="w"':'')+'><span class="av" style="background:'+AV[h%AV.length]+'">'+esc([...c.name.trim()][0]||'?')+'</span><span><div class="pn">'+esc(c.name)+'</div><div class="pt">'+esc(sub)+'</div></span></li>';
+  }).join('')+(list.length>60?'<li class="pempty">외 '+(list.length-60)+'명</li>':'');
+}
+function render(){
+  const {list,info}=build(parseText(src.value));
+  contacts=list;msg.textContent='';
+  const any=list.length>0;
+  bCsv.disabled=bVcf.disabled=bCopy.disabled=!any;
+  phone(list);
+  if(!any){stat.textContent=src.value.trim()?'연락처를 찾지 못했어요. 제목 줄과 내용이 함께 들어갔는지 확인해 주세요.':'아직 붙여넣은 내용이 없어요.';colsEl.textContent='';wrap.hidden=true;return}
+  const w=list.filter(c=>c.warns.length).length;
+  stat.innerHTML='연락처 <span class="n">'+list.length+'</span>명을 찾았어요.'+(w?' <span class="bad">확인이 필요한 줄 '+w+'개 (노란색).</span>':'')+(fromFile?' <span class="hint">'+esc(fromFile)+'</span>':'');
+  const m=info.m,desc=[];
+  if(info.isHeader){
+    const hn=i=>'‘'+(info.head[i]||'')+'’';
+    if(m.name!==undefined)desc.push('이름 ← '+hn(m.name));
+    m.phones.forEach((i,k)=>desc.push((k?'전화'+(k+1):'휴대폰')+' ← '+hn(i)));
+    for(const k of['last','home','work','email','org','title','addr','note'])if(m[k]!==undefined)desc.push(LABEL[k]+' ← '+hn(m[k]));
+    colsEl.textContent='읽은 칸: '+desc.join(', ');
+  }else colsEl.textContent='제목 줄이 없어서 내용을 보고 칸을 정했어요. 아래 표가 맞는지 확인하세요.';
+  const maxT=Math.max(0,...list.map(c=>c.tels.length));
+  const has=k=>list.some(c=>c[k]);
+  const H=['#','이름'];for(let i=0;i<maxT;i++)H.push(i?'전화'+(i+1):'전화');
+  const K=['email','org','title','addr','note'].filter(has);K.forEach(k=>H.push(LABEL[k]));
+  tbl.innerHTML='<thead><tr>'+H.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
+    list.map((c,i)=>'<tr'+(c.warns.length?' class="warn"':'')+'><td>'+(i+1)+'</td><td>'+esc(c.name)+(c.warns.length?'<div class="why">'+esc(c.warns.join(' '))+'</div>':'')+'</td>'+
+      Array.from({length:maxT},(_,j)=>'<td>'+esc(c.tels[j]?.v||'')+'</td>').join('')+
+      K.map(k=>'<td>'+esc(c[k])+'</td>').join('')+'</tr>').join('')+'</tbody>';
+  wrap.hidden=false;
+}
+src.addEventListener('input',()=>{fromFile='';render()});
+$('clear').onclick=()=>{src.value='';$('file').value='';fromFile='';render();src.focus()};
+$('demo').onclick=()=>{fromFile='';src.value='번호\t이름\t휴대폰\t회사 전화\t이메일\t회사\n1\t홍길동\t010-1234-5678\t02-555-1234\thong@example.com\t한빛상사\n2\t김영희\t1098765432\t\t\t\n3\t이철수\t010 2222 3333\t\tcs.lee@example.com\t바른건축';render()};
+$('file').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  msg.textContent='파일을 읽는 중…';
+  try{
+    if(/\.(xlsx|xls)$/i.test(f.name)){
+      if(!window.XLSX)throw new Error('엑셀 파일 읽기 도구를 불러오지 못했어요. 엑셀에서 표를 복사해 붙여넣어 주세요.');
+      const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+      const name=wb.SheetNames.find(n=>(XLSX.utils.sheet_to_csv(wb.Sheets[n])||'').replace(/[,\s]/g,''))||wb.SheetNames[0];
+      src.value=XLSX.utils.sheet_to_csv(wb.Sheets[name],{FS:'\t',blankrows:false});
+      fromFile='(파일: '+f.name+(wb.SheetNames.length>1?', 시트 ‘'+name+'’':'')+')';
+    }else{
+      const buf=await f.arrayBuffer();
+      let t=new TextDecoder('utf-8').decode(buf);
+      if(t.includes('\uFFFD')){try{t=new TextDecoder('euc-kr').decode(buf)}catch{}}
+      src.value=t;fromFile='(파일: '+f.name+')';
+    }
+    render();
+  }catch(err){msg.textContent=err.message||'파일을 읽지 못했어요.'}
+  e.target.value='';
+});
+const dlP=(async()=>{try{return await window.claude?.use?.('downloads')??null}catch{return null}})();
+// 직접 연 파일(크롬 등)에서는 보통 다운로드가 되므로 .vcf 버튼을 보여요
+if(!framed)bVcf.hidden=false;
+function plainDownload(name,text,type){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+const ERR={declined:'저장을 취소했어요.',rate_limited:'저장 창이 이미 떠 있어요. 잠시 뒤 다시 눌러 주세요.',host_unavailable:'이 앱에서는 파일 저장이 안 돼요. 컴퓨터나 브라우저에서 이 페이지를 열어 저장하세요.'};
+bCsv.onclick=async()=>{
+  if(!contacts.length)return;
+  const text=toCsv(contacts),n=contacts.length;
+  if(!framed){plainDownload('google-contacts.csv',text,'text/csv');msg.textContent='저장했어요 ('+n+'명). contacts.google.com → 가져오기에서 이 파일을 고르세요.';return}
+  const dl=await dlP;
+  if(!dl){msg.textContent='이 화면에서는 파일 저장이 안 돼요. claude.ai에서 이 페이지를 열거나, vCard 텍스트 복사를 쓰세요.';return}
+  try{await dl.save({filename:'google-contacts.csv',data:text});msg.textContent='저장했어요 ('+n+'명). contacts.google.com → 가져오기에서 이 파일을 고르세요.'}
+  catch(err){msg.textContent=ERR[err?.code]||'저장하지 못했어요. vCard 텍스트 복사를 써 보세요.'}
+};
+bVcf.onclick=()=>{
+  if(!contacts.length)return;
+  plainDownload('연락처.vcf',toVcf(contacts),'text/vcard');
+  msg.textContent='저장했어요 ('+contacts.length+'명). 다운로드 폴더의 연락처.vcf를 폰으로 보내 여세요.';
+};
+bCopy.onclick=async()=>{
+  if(!contacts.length)return;
+  try{await navigator.clipboard.writeText(toVcf(contacts));msg.textContent='복사했어요 ('+contacts.length+'명). 메모장에 붙여넣고 파일 형식 ‘모든 파일’, 인코딩 ‘UTF-8’로 연락처.vcf 라는 이름으로 저장하세요.'}
+  catch{msg.textContent='복사가 막혔어요. 구글 연락처용 CSV 저장을 써 주세요.'}
+};
+window.__t={parseText,build,toVcf,toCsv,normPhone};
+render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('textarea').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
