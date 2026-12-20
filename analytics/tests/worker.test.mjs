@@ -78,6 +78,7 @@ test("모든 도구의 초기 조회수를 0으로 반환한다", async () => {
   assert.equal(body.counts["committee-election"], 0);
   assert.equal(body.counts["contacts-importer"], 0);
   assert.equal(body.counts["messenger-converter"], 0);
+  assert.equal(body.counts["messenger-ocr"], 0);
   assert.equal(body.counts["work-plan"], 0);
 });
 

@@ -14,7 +14,8 @@ const TOOL_IDS = Object.freeze([
   "pdf-editor",
   "file-compressor",
   "poll-app",
-  "messenger-converter"
+  "messenger-converter",
+  "messenger-ocr"
 ]);
 
 const TOOL_ID_SET = new Set(TOOL_IDS);

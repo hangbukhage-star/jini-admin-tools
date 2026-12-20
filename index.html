@@ -512,6 +512,43 @@
       color: #2d65a0;
     }
 
+    .messenger-ocr-card {
+      border: 1px solid #d7e4f1;
+      background: linear-gradient(180deg, #f5f9ff 0%, #ffffff 34%);
+    }
+
+    .messenger-ocr-card .tool-icon {
+      display: flex;
+      height: 54px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .messenger-ocr-card .tool-icon img {
+      display: block;
+      width: 82px;
+      height: 54px;
+      object-fit: contain;
+    }
+
+    .messenger-ocr-card::before {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #3b82c4, #8fb8dc);
+      content: "";
+    }
+
+    .messenger-ocr-card .usage-guide {
+      background: #f1f6ff;
+    }
+
+    .messenger-ocr-card .usage-guide-title {
+      color: #2d65a0;
+    }
+
     .file-diet-card {
       border: 1px solid #dcebdc;
       background: linear-gradient(180deg, #fbfff9 0%, #ffffff 34%);
@@ -887,6 +924,11 @@
       .category-etc .category-tools {
         grid-template-columns: repeat(3, minmax(0, var(--tool-card-width)));
       }
+      /* 메신저 도구 두 개를 둘째 줄에 나란히 */
+      .category-etc .messenger-ocr-card {
+        grid-column: 2;
+        grid-row: 2;
+      }
     }
 
     @media (max-width: 600px) {
@@ -1182,6 +1224,34 @@
               data-track-tool
               href="./downloads/문서변환기%20v2.1.exe"
               download="문서변환기 v2.1.exe"
+            >
+              프로그램 다운로드
+            </a>
+          </div>
+
+          <div class="tool-card messenger-ocr-card" data-tool-id="messenger-ocr">
+            <div class="tool-icon" aria-hidden="true"><img src="./assets/messenger-ocr.svg" width="82" height="54" alt=""></div>
+            <h2>JB메신저 글자추출기 v1.0</h2>
+
+            <div class="usage-guide">
+              <span class="usage-guide-title">📌 이미지 속 글자를 입력칸으로</span>
+              받은 공문 사진·스캔 이미지의 글자를<br>
+              버튼 하나로 뽑아 입력칸에 넣어 줍니다.
+              <span class="usage-guide-note">
+                ※ 쪽지와 대화창에 글자추출 버튼 추가<br>
+                ※ 화면 캡처·복사한 이미지·이미지 파일<br>
+                ※ 이미지는 PC 밖으로 보내지 않습니다.<br>
+                ※ Windows 10·11용 무설치 프로그램
+              </span>
+            </div>
+
+            <a href="./downloads/글자추출기_사용안내.html" target="_blank" rel="noopener" style="display:inline-flex;align-self:center;margin:0 0 2px;padding:6px 10px;border-radius:999px;background:#eef5fc;color:#2d65a0;font-size:12px;font-weight:700;text-decoration:none;">설치·사용 안내 <span aria-hidden="true" style="margin-left:5px;">↗</span></a>
+            <span class="tool-stats" aria-hidden="true" hidden></span>
+            <a
+              class="button"
+              data-track-tool
+              href="./downloads/글자추출기%20v1.0.exe"
+              download="글자추출기 v1.0.exe"
             >
               프로그램 다운로드
             </a>
