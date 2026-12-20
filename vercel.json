@@ -10,7 +10,8 @@
     },
     "api/contest-cloud.py": {
       "maxDuration": 120,
-      "includeFiles": "radar-cloud/**"
+      "includeFiles": "radar-cloud/**",
+      "excludeFiles": "downloads/**"
     }
   },
   "outputDirectory": "."
